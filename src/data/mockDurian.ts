@@ -9,7 +9,7 @@ export const FARM_CONFIG = {
   waNumber: '6281357575053', // Ganti dengan nomor WhatsApp asli (format internasional tanpa +)
   address: 'Jl Sumberpang Dusun Kenongo RT 12 RW 03 Sumbersuko Wagir Malang',
   hours: 'Setiap hari, 08.00 - 17.00 WIB',
-  mapsUrl: 'https://maps.google.com/?q=Malang,Jawa+Timur',
+  mapsUrl: 'https://maps.app.goo.gl/twQ4PEDrVtnJLSjv8',
   instagramUrl: 'https://instagram.com/',
   tiktokUrl: 'https://tiktok.com/',
 } as const;
@@ -29,7 +29,7 @@ export const durianVarieties: DurianVariety[] = [
     pricePerKg: 280000,
     stockCount: 18,
     isAvailable: true,
-    imageUrl: `${STORAGE_URL}/musang-king.jpeg`,
+    imageUrl: `${STORAGE_URL}/hero-musang-king.webp`,
     description:
       'Primadona kebun dengan daging kuning kunyit yang pulen, biji kempes, dan perpaduan manis legit dengan hint pahit elegan.',
   },
@@ -40,7 +40,7 @@ export const durianVarieties: DurianVariety[] = [
     pricePerKg: 145000,
     stockCount: 12,
     isAvailable: true,
-    imageUrl: `${STORAGE_URL}/bawor.webp`,
+    imageUrl: `${STORAGE_URL}/durian-bawor.webp`,
     description:
       'Ukuran buah besar berdaging tebal warna oranye keemasan. Rasa manis pekat memanjakan lidah dengan aroma khas yang menggoda.',
   },
@@ -51,7 +51,7 @@ export const durianVarieties: DurianVariety[] = [
     pricePerKg: 85000,
     stockCount: 25,
     isAvailable: true,
-    imageUrl: `${STORAGE_URL}/lokal-malang.webp`,
+    imageUrl: `${STORAGE_URL}/durian-lokal-malang.webp`,
     description:
       'Warisan kebun kaki gunung Malang dengan karakter manis segar, sedikit berserat lembut, dan cita rasa klasik yang ramah di kantong.',
   },
