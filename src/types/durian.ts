@@ -2,7 +2,12 @@ export type OrderUnit = 'Butir' | 'Kg';
 
 export type OrderMethod = 'Ambil di Kebun' | 'Kirim Kurir' | 'Makan di Tempat';
 
-export type HarvestStatus = 'PANEN RAYA' | 'STOK TERBATAS' | 'BELUM PANEN';
+export type HarvestStatus =
+  | 'PANEN RAYA'
+  | 'STOK TERBATAS'
+  | 'PRE-ORDER'
+  | 'SEDANG HABIS'
+  | 'BELUM PANEN';
 
 export interface DurianVariety {
   id: string;
@@ -13,9 +18,11 @@ export interface DurianVariety {
   isAvailable: boolean;
   imageUrl: string;
   description: string;
+  sortOrder?: number;
 }
 
 export interface HarvestSummary {
+  id?: string | number;
   status: HarvestStatus;
   lastUpdated: string;
   notes: string;

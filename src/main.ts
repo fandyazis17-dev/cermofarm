@@ -1,10 +1,19 @@
 import './style.css';
 import VanillaTilt from 'vanilla-tilt';
+import { renderAdminPanel } from './components/AdminPanel';
 import { renderDurianCatalog } from './components/DurianCard';
 import { renderHarvestBanner } from './components/HarvestBanner';
 import { initOrderModal } from './components/OrderModal';
-import { AGROWISATA_IMAGE, durianVarieties, FARM_CONFIG, harvestSummary } from './data/mockDurian';
+import { AGROWISATA_IMAGE, durianVarieties as mockVarieties, FARM_CONFIG, harvestSummary as mockSummary } from './data/mockDurian';
+import { fetchHarvestData } from './services/durianService';
 import type { OrderMethod } from './types/durian';
+
+let revealObserver: IntersectionObserver | null = null;
+
+function isAdminRoute(): boolean {
+  const hash = window.location.hash.trim().toLowerCase();
+  return hash === '#admin' || hash.startsWith('#admin/');
+}
 
 function initNavbar(): () => void {
   const navbar = document.querySelector<HTMLElement>('#navbar');
@@ -57,28 +66,40 @@ function hydrateFarmInfo(): void {
   if (agrowisataImgEl) agrowisataImgEl.src = AGROWISATA_IMAGE;
 }
 
-function initScrollReveal(): void {
+function observeRevealElements(forceVisibleForDynamic = false): void {
   const revealElements = document.querySelectorAll<HTMLElement>('.reveal');
   if (revealElements.length === 0) return;
+
+  if (forceVisibleForDynamic) {
+    document
+      .querySelectorAll<HTMLElement>('#panen .reveal, #productGrid .reveal')
+      .forEach((el) => el.classList.add('visible'));
+  }
 
   if (!('IntersectionObserver' in window)) {
     revealElements.forEach((el) => el.classList.add('visible'));
     return;
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+  }
 
-  revealElements.forEach((el) => observer.observe(el));
+  revealElements.forEach((el) => {
+    if (!el.classList.contains('visible')) {
+      revealObserver!.observe(el);
+    }
+  });
 }
 
 function initHeroTilt(): void {
@@ -100,26 +121,79 @@ function bootstrap(): void {
   initHeroTilt();
 
   const harvestContainer = document.querySelector<HTMLElement>('#panen');
-  if (harvestContainer) {
-    renderHarvestBanner(harvestContainer, harvestSummary, durianVarieties);
-  }
-
-  const modalEl = document.querySelector<HTMLElement>('#orderModal');
-  if (!modalEl) {
-    throw new Error('Elemen #orderModal tidak ditemukan.');
-  }
-
-  const orderModal = initOrderModal(modalEl, durianVarieties);
-
   const productGrid = document.querySelector<HTMLElement>('#productGrid');
-  if (productGrid) {
-    renderDurianCatalog(productGrid, durianVarieties, (durianId) => {
-      closeMobileMenu();
-      orderModal.open({ durianId });
-    });
+  const modalEl = document.querySelector<HTMLElement>('#orderModal');
+  const adminRoot = document.querySelector<HTMLElement>('#adminRoot');
+
+  if (!modalEl || !adminRoot) {
+    throw new Error('Elemen #orderModal atau #adminRoot tidak ditemukan.');
   }
+
+  const orderModal = initOrderModal(modalEl, mockVarieties);
+
+  const renderPublicSections = (
+    summary = mockSummary,
+    varieties = mockVarieties,
+    forceVisible = false
+  ): void => {
+    if (harvestContainer) {
+      renderHarvestBanner(harvestContainer, summary, varieties);
+    }
+
+    if (productGrid) {
+      renderDurianCatalog(productGrid, varieties, (durianId) => {
+        closeMobileMenu();
+        orderModal.open({ durianId });
+      });
+    }
+
+    orderModal.updateVarieties(varieties);
+    observeRevealElements(forceVisible);
+  };
+
+  let activeFetchId = 0;
+
+  const loadPublicData = async (forceVisible = false): Promise<void> => {
+    const fetchId = ++activeFetchId;
+    const { summary, varieties } = await fetchHarvestData();
+    if (fetchId !== activeFetchId || isAdminRoute()) return;
+
+    renderPublicSections(summary, varieties, forceVisible);
+  };
+
+  const navigateBackToSite = (): void => {
+    if (window.location.hash) {
+      history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    handleRoute(true);
+  };
+
+  const handleRoute = (refreshPublic = false): void => {
+    if (isAdminRoute()) {
+      closeMobileMenu();
+      orderModal.close();
+      document.body.classList.add('is-admin');
+      adminRoot.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      void renderAdminPanel(adminRoot, {
+        onBackToSite: navigateBackToSite,
+      });
+      return;
+    }
+
+    document.body.classList.remove('is-admin');
+    adminRoot.hidden = true;
+    adminRoot.innerHTML = '';
+
+    observeRevealElements();
+    if (refreshPublic) {
+      void loadPublicData(true);
+    }
+  };
 
   document.addEventListener('click', (event) => {
+    if (isAdminRoute()) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
 
@@ -133,8 +207,17 @@ function bootstrap(): void {
     orderModal.open({ method: method ?? null });
   });
 
-  // Dipasang setelah semua komponen dinamis selesai dirender
-  initScrollReveal();
+  window.addEventListener('hashchange', () => {
+    handleRoute(true);
+  });
+
+  // Render awal langsung menampilkan UI sambil mengambil data terbaru dari Supabase
+  renderPublicSections(mockSummary, mockVarieties, false);
+  handleRoute(false);
+
+  if (!isAdminRoute()) {
+    void loadPublicData(false);
+  }
 }
 
 bootstrap();

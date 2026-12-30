@@ -9,6 +9,7 @@ export interface OpenOrderModalOptions {
 export interface OrderModalController {
   open: (options?: OpenOrderModalOptions) => void;
   close: () => void;
+  updateVarieties: (nextVarieties: DurianVariety[]) => void;
 }
 
 function getJakartaTodayIso(): string {
@@ -59,21 +60,40 @@ export function initOrderModal(
   inputTanggal.min = todayIso;
   inputTanggal.value = todayIso;
 
-  // Populate pilihan jenis durian
-  inputProduk.innerHTML = '';
-  varieties.forEach((variety) => {
-    const option = document.createElement('option');
-    const available = variety.isAvailable && variety.stockCount > 0;
-    option.value = variety.id;
-    option.textContent = available ? variety.name : `${variety.name} (Habis)`;
-    option.disabled = !available;
-    inputProduk.appendChild(option);
-  });
+  let currentVarieties = [...varieties];
+  let firstAvailable: DurianVariety | undefined;
 
-  const firstAvailable = varieties.find((v) => v.isAvailable && v.stockCount > 0);
-  if (firstAvailable) {
-    inputProduk.value = firstAvailable.id;
+  function populateSelect(preferredId?: string): void {
+    const previousValue = preferredId ?? inputProduk!.value;
+    inputProduk!.innerHTML = '';
+
+    currentVarieties.forEach((variety) => {
+      const option = document.createElement('option');
+      const available = variety.isAvailable && variety.stockCount > 0;
+      option.value = variety.id;
+      option.textContent = available ? variety.name : `${variety.name} (Habis)`;
+      option.disabled = !available;
+      inputProduk!.appendChild(option);
+    });
+
+    firstAvailable = currentVarieties.find((v) => v.isAvailable && v.stockCount > 0);
+    const matchingAvailable = currentVarieties.find(
+      (v) => v.id === previousValue && v.isAvailable && v.stockCount > 0
+    );
+
+    if (matchingAvailable) {
+      inputProduk!.value = matchingAvailable.id;
+    } else if (firstAvailable) {
+      inputProduk!.value = firstAvailable.id;
+    }
   }
+
+  function updateVarieties(nextVarieties: DurianVariety[]): void {
+    currentVarieties = [...nextVarieties];
+    populateSelect();
+  }
+
+  populateSelect();
 
   let lastFocused: HTMLElement | null = null;
 
@@ -95,7 +115,7 @@ export function initOrderModal(
     const method = inputMetode!.value as OrderMethod;
     const visitDate = inputTanggal!.value;
 
-    const selectedVariety = varieties.find((v) => v.id === durianId);
+    const selectedVariety = currentVarieties.find((v) => v.id === durianId);
 
     if (customerName.length < 2) {
       errNama!.textContent = 'Nama wajib diisi (minimal 2 karakter).';
@@ -133,7 +153,7 @@ export function initOrderModal(
     lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     if (options.durianId) {
-      const targetVariety = varieties.find((v) => v.id === options.durianId);
+      const targetVariety = currentVarieties.find((v) => v.id === options.durianId);
       if (targetVariety && targetVariety.isAvailable && targetVariety.stockCount > 0) {
         inputProduk!.value = targetVariety.id;
       }
@@ -171,7 +191,7 @@ export function initOrderModal(
     const payload = validateForm();
     if (!payload) return;
 
-    const variety = varieties.find((v) => v.id === payload.durianId);
+    const variety = currentVarieties.find((v) => v.id === payload.durianId);
     if (!variety) return;
 
     const url = createWhatsAppOrderUrl(payload, variety);
@@ -200,5 +220,5 @@ export function initOrderModal(
     }
   });
 
-  return { open, close };
+  return { open, close, updateVarieties };
 }
