@@ -2,10 +2,12 @@ import type { DurianVariety, HarvestSummary } from '../types/durian';
 
 const STORAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/durian_images`;
 
+export const AGROWISATA_IMAGE = `${STORAGE_URL}/pohon_durian.jpeg`;
+
 export const FARM_CONFIG = {
-  name: 'Cermofarm',
-  waNumber: '6281234567890', // Ganti dengan nomor WhatsApp asli (format internasional tanpa +)
-  address: 'Kawasan Lereng Gunung Malang, Kabupaten Malang, Jawa Timur, Indonesia',
+  name: 'Cermo Farm',
+  waNumber: '6281357575053', // Ganti dengan nomor WhatsApp asli (format internasional tanpa +)
+  address: 'Jl Sumberpang Dusun Kenongo RT 12 RW 03 Sumbersuko Wagir Malang',
   hours: 'Setiap hari, 08.00 - 17.00 WIB',
   mapsUrl: 'https://maps.google.com/?q=Malang,Jawa+Timur',
   instagramUrl: 'https://instagram.com/',

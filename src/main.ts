@@ -3,7 +3,7 @@ import VanillaTilt from 'vanilla-tilt';
 import { renderDurianCatalog } from './components/DurianCard';
 import { renderHarvestBanner } from './components/HarvestBanner';
 import { initOrderModal } from './components/OrderModal';
-import { durianVarieties, FARM_CONFIG, harvestSummary } from './data/mockDurian';
+import { AGROWISATA_IMAGE, durianVarieties, FARM_CONFIG, harvestSummary } from './data/mockDurian';
 import type { OrderMethod } from './types/durian';
 
 function initNavbar(): () => void {
@@ -46,6 +46,7 @@ function hydrateFarmInfo(): void {
   const instagramLinkEl = document.querySelector<HTMLAnchorElement>('#farmInstagramLink');
   const tiktokLinkEl = document.querySelector<HTMLAnchorElement>('#farmTiktokLink');
   const yearEl = document.querySelector<HTMLElement>('#year');
+  const agrowisataImgEl = document.querySelector<HTMLImageElement>('#agrowisata-img');
 
   if (hoursEl) hoursEl.textContent = FARM_CONFIG.hours;
   if (addressEl) addressEl.textContent = FARM_CONFIG.address;
@@ -53,6 +54,7 @@ function hydrateFarmInfo(): void {
   if (instagramLinkEl) instagramLinkEl.href = FARM_CONFIG.instagramUrl;
   if (tiktokLinkEl) tiktokLinkEl.href = FARM_CONFIG.tiktokUrl;
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  if (agrowisataImgEl) agrowisataImgEl.src = AGROWISATA_IMAGE;
 }
 
 function initScrollReveal(): void {
